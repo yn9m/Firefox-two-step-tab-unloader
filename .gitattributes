@@ -1,0 +1,5 @@
+* text=auto
+*.cfg text eol=lf
+*.js text eol=lf
+*.ps1 text eol=lf
+*.sh text eol=lf
