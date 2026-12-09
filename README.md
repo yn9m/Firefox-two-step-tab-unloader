@@ -1,21 +1,31 @@
 # Firefox Two-Step Tab Unloader
+A simple middle mouse button overhaul.
 
-Средний клик по загруженной вкладке запускает штатную команду выгрузки. Средний клик по уже выгруженной вкладке закрывает её. Обработчик действует на вкладку под курсором в штатной панели Firefox или LibreWolf. Служебные страницы, которые браузер не умеет выгружать, остаются открытыми.
+- Middle-click a loaded tab to **unload** it.
+- Middle-click an unloaded tab to **close** it.
 
-Нужна версия браузера со штатной командой **Unload Tab**. Установщики записывают два файла AutoConfig в папку браузера. Настройка действует во всех профилях этой установки. Скрипт выполняется с привилегиями браузера. Штатные настройки LibreWolf и его локальный файл переопределений скрипт загружает в песочнице AutoConfig. Если установщик обнаружит стороннюю конфигурацию AutoConfig, он остановится с указанием файла. [Документация Mozilla](https://support.mozilla.org/en-US/kb/customizing-firefox-using-autoconfig)
+Works with regular and pinned tabs.
 
-## Установка
+## Requirements
 
-Закройте браузер и запустите команду из папки проекта. Без аргументов установщик ищет браузеры в стандартных местах. Если установок несколько, укажите нужную явно. Для системной установки могут потребоваться права администратора.
+Use a version of Firefox-based browser with **Unload Tab** functionality. Tested on LibreWolf.
+
+The script runs with browser privileges through AutoConfig and applies to every profile for that installation. LibreWolf's built-in settings and local overrides still load in the AutoConfig sandbox. [Mozilla AutoConfig documentation](https://support.mozilla.org/en-US/kb/customizing-firefox-using-autoconfig)
+
+## Installation
+
+Quit the browser, then run the installer from the project directory.
+You may also specify a path as a parameter.
 
 ### Windows
 
 ```powershell
 .\install.ps1
+# Or specify the installation directory
 .\install.ps1 -BrowserDir 'C:\Program Files\LibreWolf'
 ```
 
-Если политика PowerShell запрещает запуск локальных скриптов, запустите установщик в отдельном процессе. Эта команда задаёт политику только для этого процесса.
+If PowerShell blocks the script, run it with `RemoteSigned` for this invocation.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\install.ps1 -BrowserDir 'C:\Program Files\LibreWolf'
@@ -25,10 +35,11 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\install.ps1 -Bro
 
 ```sh
 sh install.sh
+# Or specify a system-wide installation
 sudo sh install.sh /usr/lib/firefox
 ```
 
-Для распакованной сборки укажите папку с `firefox` или `librewolf` и `omni.ja`. Для установки в домашней папке `sudo` обычно не нужен. Установщик рассчитан на обычную записываемую установку. Snap, Flatpak, Nix и AppImage без распаковки используют другую схему размещения файлов.
+For a tarball install, pass the directory that contains the browser executable and `omni.ja`. Use `sudo` if the install directory requires root access. Snap, Flatpak, Nix, and AppImage packages are outside the scope of this installer.
 
 ### macOS
 
@@ -36,14 +47,26 @@ sudo sh install.sh /usr/lib/firefox
 sh install.sh '/Applications/Firefox.app'
 ```
 
-Для LibreWolf укажите `/Applications/LibreWolf.app`. Установщик записывает файлы в `Contents/Resources` пакета приложения. Если обычному пользователю недоступна запись, запустите ту же команду с `sudo`.
+For LibreWolf, pass `/Applications/LibreWolf.app` instead. Use `sudo` if you need write access to the app bundle.
 
-После установки запустите браузер. Повторный запуск установщика пропустит файлы, которые уже совпадают. Если нужно обновить файлы, их прежние версии копируются в `two-step-tab-unloader.backup.*` в папке установки. После замены браузера новой версией установщик можно запустить снова.
+Launch the browser when the installer finishes. On reinstall, the installer leaves identical files in place and backs up any files it replaces to `two-step-tab-unloader.backup.*`. If a browser update removes the add-on files, rerun the installer.
 
-## Удаление
+If the installer finds an existing third-party AutoConfig, it prints the conflicting file path and stops.
 
-Закройте браузер и удалите `defaults/pref/middle-click-unload.js` и `middle-click-unload.cfg` из папки установки. На macOS оба пути отсчитываются от `Contents/Resources`. Для временного отключения достаточно переименовать первый файл в `middle-click-unload.disabled`.
+### Manual installation
 
-## Лицензия
+1. Quit the browser.
+2. Locate the browser's install directory. On macOS, open `Contents/Resources` inside the `.app` bundle.
+3. Back up any files you plan to replace. If you already use a third-party AutoConfig, integrate the script with it before copying these files.
+4. Copy `autoconfig/middle-click-unload.cfg` to the install directory.
+5. Copy `autoconfig/middle-click-unload.js` to `defaults/pref/` under the install directory. Create the directory if needed. Keep the `.js` file's LF line endings.
+6. Launch the browser.
 
-Проект основан на AutoConfig-скрипте tom-tour. В исходном проекте повторный клик загружает вкладку в фоне. Здесь он закрывает выгруженную вкладку. Лицензия GPL-3.0-or-later, полный текст в `LICENSE`. [Исходный проект](https://github.com/tom-tour/middle-click-unload)
+## Uninstall
+
+Quit the browser and delete `middle-click-unload.cfg` and `defaults/pref/middle-click-unload.js` from the install directory. On macOS, start from `Contents/Resources`. To disable the script temporarily, rename the `.js` file to `middle-click-unload.disabled`.
+
+## License
+
+Licensed under GPL-3.0-or-later.
+Adapted from tom-tour's `middle-click-unload`. [License text](LICENSE) · [Original project](https://github.com/tom-tour/middle-click-unload)
