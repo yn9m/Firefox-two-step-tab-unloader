@@ -1,22 +1,29 @@
 #Requires -Version 5.1
 [CmdletBinding()]
-param([string]$BrowserDir)
+param(
+    [Parameter(Mandatory)][ValidateSet('firefox', 'librewolf', 'zen')][string]$Browser,
+    [string]$BrowserDir
+)
 
 $ErrorActionPreference = 'Stop'
 
+$app = switch ($Browser) {
+    'firefox' { @{ Exe = 'firefox.exe'; Name = 'Firefox'; Directories = @('Mozilla Firefox', 'Firefox Developer Edition', 'Firefox Nightly') } }
+    'librewolf' { @{ Exe = 'librewolf.exe'; Name = 'LibreWolf'; Directories = @('LibreWolf') } }
+    'zen' { @{ Exe = 'zen.exe'; Name = 'Zen'; Directories = @('Zen Browser', 'Zen', 'Zen Browser Twilight') } }
+}
+
 function Test-BrowserDirectory([string]$Path) {
-    (Test-Path -LiteralPath (Join-Path $Path 'omni.ja') -PathType Leaf) -and (
-        (Test-Path -LiteralPath (Join-Path $Path 'firefox.exe') -PathType Leaf) -or
-        (Test-Path -LiteralPath (Join-Path $Path 'librewolf.exe') -PathType Leaf)
-    )
+    (Test-Path -LiteralPath (Join-Path $Path 'omni.ja') -PathType Leaf) -and
+    (Test-Path -LiteralPath (Join-Path $Path $app.Exe) -PathType Leaf)
 }
 
 if (!$BrowserDir) {
     $programRoots = @($env:ProgramFiles, ${env:ProgramFiles(x86)})
-    if ($env:LOCALAPPDATA) { $programRoots += Join-Path $env:LOCALAPPDATA 'Programs' }
+    if ($env:LOCALAPPDATA) { $programRoots += @($env:LOCALAPPDATA, (Join-Path $env:LOCALAPPDATA 'Programs')) }
     $candidates = @(
         foreach ($programRoot in ($programRoots | Where-Object { $_ } | Select-Object -Unique)) {
-            foreach ($name in @('Mozilla Firefox', 'Firefox Developer Edition', 'Firefox Nightly', 'LibreWolf')) {
+            foreach ($name in $app.Directories) {
                 $candidate = Join-Path $programRoot $name
                 if (Test-BrowserDirectory $candidate) { $candidate }
             }
@@ -24,14 +31,14 @@ if (!$BrowserDir) {
     )
     if ($candidates.Count -ne 1) {
         if ($candidates) { $candidates | Write-Host }
-        throw 'Pass -BrowserDir with the directory containing firefox.exe or librewolf.exe.'
+        throw "Pass -BrowserDir with the directory containing $($app.Exe)."
     }
     $BrowserDir = $candidates[0]
 }
 
 $root = (Get-Item -LiteralPath $BrowserDir).FullName
-if (!(Test-BrowserDirectory $root)) { throw "Not a supported Firefox or LibreWolf installation: $root" }
-$librewolf = Test-Path -LiteralPath (Join-Path $root 'librewolf.exe') -PathType Leaf
+if (!(Test-BrowserDirectory $root)) { throw "Not a supported $($app.Name) installation: $root" }
+$librewolf = $Browser -eq 'librewolf'
 if ($librewolf -and !(Test-Path -LiteralPath (Join-Path $root 'librewolf.cfg') -PathType Leaf)) {
     throw "LibreWolf configuration is missing from $root."
 }
@@ -39,7 +46,7 @@ if ($librewolf -and !(Test-Path -LiteralPath (Join-Path $root 'librewolf.cfg') -
 $prefDir = Join-Path $root 'defaults\pref'
 $prefName = 'middle-click-unload.js'
 $configName = 'middle-click-unload.cfg'
-$sourceDir = Join-Path $PSScriptRoot 'autoconfig'
+$sourceDir = Join-Path (Split-Path -Parent $PSScriptRoot) 'autoconfig'
 $conflict = '^[\t ]*(?:pref|sticky_pref|lockPref|defaultPref)\s*\(\s*["''](?:general\.config\.(?:filename|sandbox_enabled)|autoadmin\.global_config_url)["'']'
 foreach ($directory in @($prefDir, (Join-Path $root 'defaults\preferences'), (Join-Path $root 'browser\defaults\preferences'))) {
     if (!(Test-Path -LiteralPath $directory -PathType Container)) { continue }

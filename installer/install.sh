@@ -1,8 +1,11 @@
 #!/bin/sh
 set -eu
 
+browser=$1
+shift
+
 usage() {
-    echo 'Usage: sh install.sh [BROWSER_DIRECTORY_OR_MACOS_APP]'
+    printf 'Usage: sh install-%s.sh [BROWSER_DIRECTORY_OR_MACOS_APP]\n' "$browser"
 }
 
 fail() {
@@ -17,12 +20,15 @@ esac
 os=$(uname -s)
 case $os in
     Linux|Darwin) ;;
-    *) fail 'Use this installer on Linux or macOS. On Windows, use install.ps1.' ;;
+    *) fail "Use this installer on Linux or macOS. On Windows, use install-$browser.ps1." ;;
 esac
 
-is_librewolf() {
-    [ -f "$1/librewolf" ] || [ -f "$1/../MacOS/librewolf" ] || [ -f "$1/../MacOS/LibreWolf" ]
-}
+case $browser in
+    firefox) executables='firefox firefox-esr'; names='firefox firefox-esr' ;;
+    librewolf) executables='librewolf LibreWolf'; names='librewolf' ;;
+    zen) executables='zen zen-bin zen-browser Zen'; names='zen zen-browser zen-browser-bin zen-twilight' ;;
+    *) fail "Unknown browser: $browser" ;;
+esac
 
 browser_directory() (
     candidate=$1
@@ -32,8 +38,13 @@ browser_directory() (
     [ -d "$candidate" ] || exit 1
     CDPATH='' cd -P -- "$candidate" || exit 1
     [ -f omni.ja ] || exit 1
-    [ -f firefox ] || [ -f firefox-esr ] || [ -f ../MacOS/firefox ] || is_librewolf . || exit 1
-    pwd -P
+    for executable in $executables; do
+        if [ -f "$executable" ] || { [ "$os" = Darwin ] && [ -f "../MacOS/$executable" ]; }; then
+            pwd -P
+            exit
+        fi
+    done
+    exit 1
 )
 
 root=''
@@ -46,33 +57,44 @@ consider() {
     fi
 }
 
+find_mac_bundles() {
+    location=$1
+    case $browser in
+        firefox) set -- Firefox 'Firefox Developer Edition' 'Firefox Nightly' ;;
+        librewolf) set -- LibreWolf ;;
+        zen) set -- Zen 'Zen Browser' 'Zen Twilight' 'Zen Browser Twilight' ;;
+    esac
+    for app in "$@"; do consider "$location/$app.app"; done
+}
+
 if [ "$#" -eq 1 ]; then
-    root=$(browser_directory "$1") || fail "Not a supported Firefox or LibreWolf installation: $1"
+    root=$(browser_directory "$1") || fail "Not a supported $browser installation: $1"
 elif [ "$os" = Darwin ]; then
     for location in /Applications "${HOME:?}/Applications"; do
-        for app in Firefox LibreWolf 'Firefox Developer Edition' 'Firefox Nightly'; do
-            consider "$location/$app.app"
-        done
+        find_mac_bundles "$location"
     done
 else
+    if [ "$browser" = zen ] && [ -n "${HOME:-}" ]; then
+        consider "$HOME/.tarball-installations/zen"
+    fi
     for location in /usr/lib /usr/lib64 /usr/local/lib /usr/share /opt; do
-        for browser in firefox firefox-esr librewolf; do
-            consider "$location/$browser"
+        for name in $names; do
+            consider "$location/$name"
         done
     done
-    for browser in firefox firefox-esr librewolf; do
-        if executable=$(command -v "$browser") && executable=$(readlink -f "$executable" 2>/dev/null); then
+    for name in $names; do
+        if executable=$(command -v "$name") && executable=$(readlink -f "$executable" 2>/dev/null); then
             consider "$(dirname -- "$executable")"
         fi
     done
 fi
-[ -n "$root" ] || fail 'Browser not found. Pass the directory of a writable Firefox or LibreWolf installation.'
+[ -n "$root" ] || fail "Browser not found. Pass the directory of a writable $browser installation."
 case "$root/" in
     /snap/*|/var/lib/flatpak/*|*/.local/share/flatpak/*|/nix/store/*)
         fail "This packaged installation is managed or read-only: $root" ;;
 esac
 
-project=$(CDPATH='' cd -P -- "$(dirname -- "$0")" && pwd -P)
+project=$(CDPATH='' cd -P -- "$(dirname -- "$0")/.." && pwd -P)
 prefs_dir=$root/defaults/pref
 prefs_physical=$prefs_dir
 if [ -d "$prefs_dir" ]; then
@@ -82,9 +104,7 @@ cfg_name=middle-click-unload.cfg
 pref_name=middle-click-unload.js
 cfg_target=$root/$cfg_name
 pref_target=$prefs_dir/$pref_name
-librewolf=false
-if is_librewolf "$root"; then
-    librewolf=true
+if [ "$browser" = librewolf ]; then
     [ -f "$root/librewolf.cfg" ] || fail "LibreWolf configuration is missing from $root."
 fi
 
@@ -98,7 +118,7 @@ check_prefs() {
         [ -f "$pref_file" ] || continue
         [ "$pref_file" != "$prefs_physical/$pref_name" ] || continue
         if declarations=$(grep -E "$pattern" "$pref_file"); then
-            if [ "$librewolf" = true ] && ! printf '%s\n' "$declarations" | grep -Eqv "$stock_pattern"; then
+            if [ "$browser" = librewolf ] && ! printf '%s\n' "$declarations" | grep -Eqv "$stock_pattern"; then
                 continue
             fi
             fail "Existing AutoConfig settings were found in $pref_file."
@@ -113,15 +133,10 @@ check_prefs "$prefs_dir"
 check_prefs "$root/defaults/preferences"
 check_prefs "$root/browser/defaults/preferences"
 if [ "$os" = Linux ]; then
-    if [ "$librewolf" = true ]; then
-        check_prefs /etc/librewolf/defaults/pref
-        check_prefs /etc/librewolf/pref
-    else
-        check_prefs /etc/firefox/defaults/pref
-        check_prefs /etc/firefox/pref
-        check_prefs /etc/firefox-esr/defaults/pref
-        check_prefs /etc/firefox-esr/pref
-    fi
+    for name in $names; do
+        check_prefs "/etc/$name/defaults/pref"
+        check_prefs "/etc/$name/pref"
+    done
 fi
 
 for file in "$project/autoconfig/$cfg_name" "$project/autoconfig/$pref_name"; do

@@ -8,35 +8,40 @@ Works with regular and pinned tabs.
 
 ## Requirements
 
-Use a version of Firefox-based browser with **Unload Tab** functionality. Tested on LibreWolf.
+Requires Firefox, LibreWolf, or Zen with **Unload Tab** in the tab context menu. Tested on LibreWolf.
 
 The script runs with browser privileges through AutoConfig and applies to every profile for that installation. LibreWolf's built-in settings and local overrides still load in the AutoConfig sandbox. [Mozilla AutoConfig documentation](https://support.mozilla.org/en-US/kb/customizing-firefox-using-autoconfig)
 
 ## Installation
 
-Quit the browser, then run the installer from the project directory.
-You may also specify a path as a parameter.
+Quit the browser, then run the installer for your browser from the project directory. Pass the install path if you have multiple copies or installed the browser somewhere else.
+
+| Browser | Windows | Linux and macOS |
+| --- | --- | --- |
+| Firefox | `install-firefox.ps1` | `install-firefox.sh` |
+| LibreWolf | `install-librewolf.ps1` | `install-librewolf.sh` |
+| Zen | `install-zen.ps1` | `install-zen.sh` |
 
 ### Windows
 
 ```powershell
-.\install.ps1
+.\install-firefox.ps1
 # Or specify the installation directory
-.\install.ps1 -BrowserDir 'C:\Program Files\LibreWolf'
+.\install-librewolf.ps1 -BrowserDir 'C:\Program Files\LibreWolf'
 ```
 
 If PowerShell blocks the script, run it with `RemoteSigned` for this invocation.
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\install.ps1 -BrowserDir 'C:\Program Files\LibreWolf'
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\install-zen.ps1
 ```
 
 ### Linux
 
 ```sh
-sh install.sh
+sh install-firefox.sh
 # Or specify a system-wide installation
-sudo sh install.sh /usr/lib/firefox
+sudo sh install-firefox.sh /usr/lib/firefox
 ```
 
 For a tarball install, pass the directory that contains the browser executable and `omni.ja`. Use `sudo` if the install directory requires root access. Snap, Flatpak, Nix, and AppImage packages are outside the scope of this installer.
@@ -44,10 +49,12 @@ For a tarball install, pass the directory that contains the browser executable a
 ### macOS
 
 ```sh
-sh install.sh '/Applications/Firefox.app'
+sh install-firefox.sh '/Applications/Firefox.app'
+sh install-librewolf.sh '/Applications/LibreWolf.app'
+sh install-zen.sh '/Applications/Zen.app'
 ```
 
-For LibreWolf, pass `/Applications/LibreWolf.app` instead. Use `sudo` if you need write access to the app bundle.
+Use `sudo` if you need write access to the app bundle.
 
 Launch the browser when the installer finishes. On reinstall, the installer leaves identical files in place and backs up any files it replaces to `two-step-tab-unloader.backup.*`. If a browser update removes the add-on files, rerun the installer.
 
