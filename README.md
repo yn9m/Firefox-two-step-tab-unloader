@@ -1,4 +1,7 @@
 # Firefox Two-Step Tab Unloader
+
+**English** · [Русский](README.ru.md)
+
 A simple middle mouse button overhaul.
 
 - Middle-click a loaded tab to **unload** it.
@@ -14,7 +17,8 @@ The script runs with browser privileges through AutoConfig and applies to every 
 
 ## Installation
 
-Quit the browser, then run the installer for your browser from the project directory. Pass the install path if you have multiple copies or installed the browser somewhere else.
+Quit the browser, then run the installer for your browser from the project directory.
+Pass the install path if you have multiple copies or installed the browser somewhere else.
 
 | Browser | Windows | Linux and macOS |
 | --- | --- | --- |
