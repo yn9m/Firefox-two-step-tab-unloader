@@ -16,7 +16,7 @@
 
 ## Требования
 
-Нужен Firefox-based браузер с опцией **Unload Tab** / **Выгрузить вкладку** в контекстном меню вкладки. Проверено в LibreWolf.
+Нужен Firefox-based браузер с опцией **Unload Tab** / **Выгрузить вкладку** в контекстном меню вкладки. Проверено в LibreWolf и Zen.
 
 Скрипт загружается через AutoConfig с привилегиями браузера и действует во всех профилях этой установки. Штатные настройки LibreWolf и локальный файл переопределений по-прежнему загружаются в песочнице AutoConfig. [Документация Mozilla по AutoConfig](https://support.mozilla.org/en-US/kb/customizing-firefox-using-autoconfig)
 

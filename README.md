@@ -19,7 +19,7 @@ Works with regular and pinned tabs.
 
 ## Requirements
 
-Requires Firefox, LibreWolf, or Zen with **Unload Tab** in the tab context menu. Tested on LibreWolf.
+Requires Firefox, LibreWolf, or Zen with **Unload Tab** in the tab context menu. Tested on LibreWolf and Zen.
 
 The script runs with browser privileges through AutoConfig and applies to every profile for that installation. LibreWolf's built-in settings and local overrides still load in the AutoConfig sandbox. [Mozilla AutoConfig documentation](https://support.mozilla.org/en-US/kb/customizing-firefox-using-autoconfig)
 
