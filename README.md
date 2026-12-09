@@ -2,10 +2,18 @@
 
 **English** · [Русский](README.ru.md)
 
-A simple middle mouse button overhaul.
+A simple QoL middle mouse button overhaul.
+Unload tabs easily. Make your important tabs remain without eating up too much RAM in a single click.
 
+Default way of doing such task requires 2 clicks and slight mouse movement.
+FTsTU provides functionality close to a Zen behavior for pinned and grouped tabs.
+Problem is, either way you'll need multiple clicks and a mouse drag.
+
+OR you can just click your middle mouse button.
 - Middle-click a loaded tab to **unload** it.
 - Middle-click an unloaded tab to **close** it.
+OR
+- Left-click an unloaded tab to **load** it back again.
 
 Works with regular and pinned tabs.
 
